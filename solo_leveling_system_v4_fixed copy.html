@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#050812;--panel:rgba(6,15,35,0.97);--border:rgba(0,120,255,0.3);
+  --border-b:rgba(0,180,255,0.7);--blue:#0af;--bdim:rgba(0,170,255,0.12);
+  --purple:#a060ff;--pdim:rgba(160,96,255,0.12);--gold:#ffd700;
+  --red:#ff3355;--green:#00ff88;--text:#c8e0ff;--dim:rgba(200,224,255,0.45);
+}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;min-height:100vh;overflow-x:hidden;}
+.particles{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;background:var(--blue);border-radius:50%;animation:fl linear infinite;opacity:0.25;}
+@keyframes fl{0%{transform:translateY(100vh);opacity:0}10%{opacity:0.25}90%{opacity:0.25}100%{transform:translateY(-10px);opacity:0}}
+@keyframes gp{0%,100%{text-shadow:0 0 6px currentColor}50%{text-shadow:0 0 16px currentColor,0 0 30px currentColor}}
+@keyframes lu{0%{transform:scale(1)}30%{transform:scale(1.25);filter:brightness(2)}100%{transform:scale(1)}}
+@keyframes pf{0%,100%{background:rgba(255,51,85,0.05)}50%{background:rgba(255,51,85,0.15)}}
+@keyframes pb{0%,100%{border-color:rgba(0,120,255,0.3)}50%{border-color:rgba(0,180,255,0.5)}}
+.app{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:10px;min-height:100vh;}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--border);background:var(--panel);margin-bottom:8px;position:relative;overflow:hidden;}
+.hdr::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--blue),var(--purple));}
+.htitle{font-size:13px;color:var(--blue);letter-spacing:4px;animation:gp 3s ease-in-out infinite;font-weight:700;}
+.htime{font-size:11px;color:var(--dim);text-align:right;}
+.ticker{font-size:9px;color:var(--dim);letter-spacing:2px;white-space:nowrap;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:8px;padding:3px 0;}
+.navs{display:flex;gap:2px;margin-bottom:8px;flex-wrap:wrap;}
+.ntab{flex:1;min-width:60px;padding:7px 3px;background:var(--panel);border:1px solid var(--border);color:var(--dim);font-family:'Courier New',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;text-align:center;transition:all 0.2s;text-transform:uppercase;}
+.ntab:hover{background:var(--bdim);color:var(--blue);border-color:var(--blue);}
+.ntab.on{background:var(--bdim);color:var(--blue);border-color:var(--border-b);box-shadow:0 0 8px rgba(0,170,255,0.4);}
+.pnl{background:var(--panel);border:1px solid var(--border);padding:12px;margin-bottom:8px;animation:pb 5s ease-in-out infinite;}
+.ptitle{font-size:10px;color:var(--blue);letter-spacing:3px;margin-bottom:10px;text-transform:uppercase;display:flex;align-items:center;gap:8px;font-weight:700;}
+.ptitle::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--border),transparent);}
+.tab{display:none;}.tab.on{display:block;}
+.ccard{display:flex;gap:12px;align-items:flex-start;}
+.cavatar{width:85px;height:105px;border:1px solid var(--border-b);background:linear-gradient(135deg,#0a1a3a,#0d1f45,#080d1e);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:hidden;}
+.cicon{font-size:40px;filter:drop-shadow(0 0 8px rgba(0,170,255,0.8));}
+.rbadge{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.8);text-align:center;font-size:8px;color:var(--gold);padding:2px;letter-spacing:2px;font-weight:700;}
+.cname{font-size:13px;color:var(--gold);margin-bottom:2px;font-weight:700;text-shadow:0 0 8px rgba(255,215,0,0.5);}
+.ctitle{font-size:9px;color:var(--purple);margin-bottom:6px;letter-spacing:1px;}
+.clevel{font-size:22px;color:var(--blue);line-height:1;margin-bottom:4px;font-weight:700;text-shadow:0 0 8px rgba(0,170,255,0.6);}
+.xpl{font-size:9px;color:var(--dim);display:flex;justify-content:space-between;margin-bottom:3px;}
+.xpbar{height:6px;background:rgba(0,170,255,0.1);border:1px solid rgba(0,170,255,0.2);overflow:hidden;}
+.xpfill{height:100%;background:linear-gradient(to right,var(--blue),var(--purple));transition:width 0.5s;box-shadow:0 0 6px rgba(0,170,255,0.5);}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.scard{border:1px solid var(--border);padding:8px 10px;background:rgba(0,0,0,0.3);cursor:pointer;transition:all 0.2s;}
+.scard:hover{background:var(--bdim);border-color:var(--blue);}
+.sicon{font-size:13px;margin-bottom:2px;}
+.sname{font-size:7px;color:var(--dim);letter-spacing:1px;margin-bottom:3px;text-transform:uppercase;}
+.sval{font-size:15px;color:var(--blue);font-weight:700;text-shadow:0 0 6px rgba(0,170,255,0.5);}
+.sbar{height:3px;background:rgba(0,170,255,0.1);margin-top:3px;}
+.sbfill{height:100%;transition:width 0.5s;}
+.scard.strength .sbfill{background:#ff6633;}
+.scard.intelligence .sbfill{background:var(--purple);}
+.scard.discipline .sbfill{background:var(--blue);}
+.scard.charisma .sbfill{background:#ff69b4;}
+.scard.energy .sbfill{background:var(--green);}
+.scard.wealth .sbfill{background:var(--gold);}
+.qitem{border:1px solid var(--border);padding:8px 10px;margin-bottom:5px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.3);transition:all 0.2s;}
+.qitem:hover{background:var(--bdim);}
+.qitem.done{border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.04);opacity:0.7;}
+.qitem.crit{border-color:rgba(255,51,85,0.4);animation:pf 2s ease-in-out infinite;}
+.qchk{width:18px;height:18px;border:1px solid var(--border-b);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;cursor:pointer;transition:all 0.2s;}
+.qchk.on{background:rgba(0,255,136,0.2);border-color:var(--green);color:var(--green);}
+.qinfo{flex:1;min-width:0;}
+.qname{font-size:11px;color:var(--text);margin-bottom:1px;}
+.qrew{font-size:8px;color:var(--dim);letter-spacing:1px;}
+.qxp{font-size:10px;color:var(--gold);flex-shrink:0;font-weight:700;}
+.qacts{display:flex;gap:4px;flex-shrink:0;}
+.ditem{border:1px solid rgba(160,96,255,0.3);padding:11px;margin-bottom:6px;background:rgba(160,96,255,0.04);}
+.ditem.cleared{border-color:rgba(0,255,136,0.3);background:rgba(0,255,136,0.04);}
+.dhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.dname{font-size:11px;color:var(--purple);font-weight:700;letter-spacing:1px;}
+.drank{font-size:8px;padding:2px 6px;border:1px solid;letter-spacing:1px;}
+.rs{border-color:var(--gold);color:var(--gold);}
+.ra{border-color:var(--red);color:var(--red);}
+.rb{border-color:var(--purple);color:var(--purple);}
+.rc{border-color:var(--blue);color:var(--blue);}
+.ddesc{font-size:10px;color:var(--dim);margin-bottom:4px;}
+.drew{font-size:9px;color:var(--gold);margin-bottom:6px;}
+.skitem{border:1px solid var(--border);padding:10px 12px;margin-bottom:6px;background:rgba(0,0,0,0.3);}
+.skhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;cursor:pointer;}
+.skname{font-size:12px;color:var(--text);font-weight:700;}
+.sklvl{font-size:10px;color:var(--purple);font-weight:700;}
+.skbar{height:4px;background:rgba(160,96,255,0.1);border:1px solid rgba(160,96,255,0.2);overflow:hidden;}
+.skbf{height:100%;background:linear-gradient(to right,var(--purple),var(--blue));transition:width 0.5s;box-shadow:0 0 5px rgba(160,96,255,0.4);}
+.sktasks{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:none;}
+.sktasks.open{display:block;}
+.sktask{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(0,170,255,0.06);}
+.sktask:last-child{border-bottom:none;}
+.tkchk{width:15px;height:15px;border:1px solid var(--border-b);display:flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;flex-shrink:0;}
+.tkchk.on{background:rgba(0,255,136,0.2);border-color:var(--green);color:var(--green);}
+.tkname{flex:1;font-size:10px;color:var(--dim);}
+.tkxp{font-size:9px;color:var(--gold);}
+.shopitem{border:1px solid var(--border);padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.3);}
+.invitem{border:1px solid var(--border);padding:9px 11px;margin-bottom:5px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.3);}
+.invitem.used{opacity:0.5;border-color:rgba(0,255,136,0.2);}
+.iname{font-size:11px;color:var(--text);margin-bottom:1px;}
+.idesc{font-size:9px;color:var(--dim);}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.88);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal{background:var(--panel);border:1px solid var(--border-b);padding:18px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;box-shadow:0 0 30px rgba(0,170,255,0.2);}
+.modal-title{font-size:11px;color:var(--blue);letter-spacing:3px;margin-bottom:14px;text-transform:uppercase;font-weight:700;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:4px;text-transform:uppercase;}
+.field input,.field textarea,.field select{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);color:var(--text);font-family:'Courier New',monospace;font-size:11px;padding:7px 9px;outline:none;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);}
+.field textarea{resize:vertical;min-height:60px;}
+.field select option{background:#050812;color:var(--text);}
+.mrow{display:flex;gap:6px;margin-top:14px;}
+.substat-grid{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto;padding:4px;border:1px solid var(--border);background:rgba(0,0,0,0.3);}
+.substat-opt{display:flex;align-items:center;gap:8px;padding:5px 7px;cursor:pointer;border:1px solid transparent;transition:all 0.15s;}
+.substat-opt:hover{background:var(--bdim);border-color:var(--border);}
+.substat-opt.sel{background:var(--bdim);border-color:var(--blue);}
+.substat-opt input[type=checkbox]{accent-color:var(--blue);width:13px;height:13px;cursor:pointer;}
+.substat-opt-label{font-size:10px;color:var(--text);flex:1;}
+.substat-opt-group{font-size:8px;color:var(--dim);}
+.ssrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(0,170,255,0.07);}
+.ssrow:last-child{border-bottom:none;}
+.ssname{font-size:10px;color:var(--dim);flex:1;}
+.ssval{font-size:11px;color:var(--blue);font-weight:700;min-width:32px;text-align:right;}
+.ssbar-wrap{width:80px;height:3px;background:rgba(0,170,255,0.1);}
+.ssbar-fill{height:100%;background:var(--blue);transition:width 0.5s;}
+.btn{background:rgba(0,170,255,0.1);border:1px solid var(--blue);color:var(--blue);font-family:'Courier New',monospace;font-size:9px;padding:5px 12px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all 0.2s;}
+.btn:hover{background:rgba(0,170,255,0.22);}
+.btn.red{border-color:var(--red);color:var(--red);background:rgba(255,51,85,0.1);}
+.btn.gold{border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,0.05);}
+.btn.green{border-color:var(--green);color:var(--green);background:rgba(0,255,136,0.05);}
+.btn.purple{border-color:var(--purple);color:var(--purple);background:rgba(160,96,255,0.08);}
+.btn.sm{font-size:8px;padding:3px 8px;}
+.notif{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:rgba(6,15,35,0.97);border:1px solid var(--border-b);padding:9px 18px;font-size:11px;color:var(--gold);letter-spacing:2px;z-index:999;box-shadow:0 0 20px rgba(0,170,255,0.4);animation:lu 0.4s ease-out;white-space:nowrap;display:none;}
+.notif.bad{border-color:var(--red);color:var(--red);}
+.errscr{position:fixed;inset:0;background:rgba(0,0,0,0.93);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:300;}
+.errtitle{font-size:28px;color:var(--red);text-shadow:0 0 20px rgba(255,51,85,0.8);letter-spacing:6px;animation:gp 1s ease-in-out infinite;margin-bottom:8px;}
+.resetbar{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,215,0,0.2);margin-bottom:8px;}
+.rtimer{font-size:11px;color:var(--gold);font-weight:700;}
+.wdisplay{font-size:10px;padding:6px 10px;border:1px solid rgba(255,215,0,0.3);background:rgba(255,215,0,0.04);margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;}
+.xpbal-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid rgba(255,215,0,0.3);background:rgba(255,215,0,0.04);margin-bottom:10px;}
+.subdim{font-size:9px;color:var(--dim);text-align:center;margin-top:6px;}
+.mt8{margin-top:8px;}.mb8{margin-bottom:8px;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(0,170,255,0.3);}
+</style>
+</head>
+<body>
+<div class="particles" id="parts"></div>
+<div class="app">
+
+<div class="hdr">
+  <div>
+    <div class="htitle">◈ SYSTEM INTERFACE v4.1 ◈</div>
+    <div style="font-size:9px;color:var(--dim);margin-top:2px;letter-spacing:2px;">HUNTER MANAGEMENT PROTOCOL ACTIVE</div>
+  </div>
+  <div class="htime">
+    <div id="clk">00:00:00</div>
+    <div style="font-size:9px;margin-top:2px;color:var(--dim);" id="ddt"></div>
+  </div>
+</div>
+
+<div class="ticker" id="tick">⬥ SYSTEM NOTICE: Daily quests assigned ⬥ Complete all objectives to avoid penalty ⬥ The gap between weak and strong widens daily ⬥ Monarch's Vessel is observing ⬥</div>
+
+<div class="navs">
+  <button class="ntab on" onclick="showTab('status',this)">◈ STATUS</button>
+  <button class="ntab" onclick="showTab('quests',this)">⚔ QUESTS</button>
+  <button class="ntab" onclick="showTab('dungeons',this)">⬡ DUNGEONS</button>
+  <button class="ntab" onclick="showTab('skills',this)">◇ SKILLS</button>
+  <button class="ntab" onclick="showTab('shop',this)">✦ SHOP</button>
+  <button class="ntab" onclick="showTab('inventory',this)">◻ INVENTORY</button>
+</div>
+
+<!-- STATUS -->
+<div id="tab-status" class="tab on">
+  <div class="pnl">
+    <div class="ptitle">◈ HUNTER STATUS</div>
+    <div class="ccard">
+      <div class="cavatar"><div class="cicon">🗡️</div><div class="rbadge" id="rbadge">E-RANK</div></div>
+      <div style="flex:1;">
+        <div class="cname" id="cname-disp">JOHN EARL FREE</div>
+        <div class="ctitle" id="ctitle">[ MONARCH'S VESSEL ]</div>
+        <div class="clevel">Lv. <span id="lvnum">1</span></div>
+        <div class="xpl"><span>EXPERIENCE</span><span id="xplbl">0 / 1000 XP</span></div>
+        <div class="xpbar"><div class="xpfill" id="xpf" style="width:0%"></div></div>
+        <div style="font-size:9px;color:var(--dim);margin-top:4px;">DAILY: <span id="dpct" style="color:var(--blue);">0%</span> | TOTAL XP: <span id="txp" style="color:var(--gold);">0</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pnl">
+    <div class="ptitle">◈ CORE ATTRIBUTES</div>
+    <div class="sgrid" id="sgrid"></div>
+    <div class="subdim">[ TAP STAT TO VIEW BREAKDOWN ]</div>
+  </div>
+  <div class="pnl">
+    <div class="ptitle">◈ WEALTH STATUS</div>
+    <div class="wdisplay">
+      <span style="color:var(--dim);">NET WORTH</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="nwv" style="font-weight:700;"></span>
+        <button class="btn sm" onclick="openModal('edit-networth')">✎ EDIT</button>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+    <button class="btn" onclick="openModal('edit-name')">✎ CHANGE NAME</button>
+    <button class="btn red" onclick="confirmReset()">⚠ HARD RESET</button>
+  </div>
+</div>
+
+<!-- QUESTS -->
+<div id="tab-quests" class="tab">
+  <div class="resetbar">
+    <div><div style="font-size:8px;color:var(--dim);letter-spacing:2px;">DAILY RESET IN</div><div class="rtimer" id="rtimer">--:--:--</div></div>
+    <div style="text-align:right;"><div style="font-size:8px;color:var(--dim);">COMPLETED</div><div style="font-size:13px;color:var(--gold);font-weight:700;"><span id="ddone">0</span>/<span id="dtot">5</span></div></div>
+  </div>
+  <div class="pnl">
+    <div class="ptitle">⚔ DAILY QUESTS — NON-NEGOTIABLE</div>
+    <div id="dqlist"></div>
+    <div class="mt8"><button class="btn" onclick="openModal('add-dq')">+ ADD DAILY QUEST</button></div>
+  </div>
+  <div class="pnl">
+    <div class="ptitle">◇ SIDE QUESTS — BONUS XP</div>
+    <div id="sqlist"></div>
+    <div class="mt8"><button class="btn" onclick="openModal('add-sq')">+ ADD SIDE QUEST</button></div>
+  </div>
+  <div style="text-align:center;margin-top:6px;">
+    <button class="btn purple" onclick="resetDaily()">⟳ SIMULATE DAILY RESET</button>
+  </div>
+</div>
+
+<!-- DUNGEONS -->
+<div id="tab-dungeons" class="tab">
+  <div class="pnl">
+    <div class="ptitle">⬡ BOSS INSTANCE DUNGEONS</div>
+    <div id="dlist"></div>
+    <div class="mt8"><button class="btn purple" onclick="openModal('add-dung')">+ ADD DUNGEON</button></div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<div id="tab-skills" class="tab">
+  <div class="pnl">
+    <div class="ptitle">◇ SKILL TREE — ACTIVE ABILITIES</div>
+    <div id="sklist"></div>
+    <div class="mt8"><button class="btn purple" onclick="openModal('add-skill')">+ CREATE NEW SKILL</button></div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div id="tab-shop" class="tab">
+  <div class="pnl">
+    <div class="ptitle">✦ SYSTEM SHOP</div>
+    <div class="xpbal-row"><span style="font-size:9px;color:var(--dim);letter-spacing:2px;">XP BALANCE</span><span style="font-size:14px;color:var(--gold);font-weight:700;" id="xpbal">0 XP</span></div>
+    <div id="shoplist"></div>
+    <div class="mt8"><button class="btn purple" onclick="openModal('add-shop')">+ ADD CUSTOM ITEM</button></div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="tab-inventory" class="tab">
+  <div class="pnl">
+    <div class="ptitle">◻ INVENTORY — OWNED ITEMS</div>
+    <div id="invlist"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- MODALS -->
+<div id="modal-bg" class="modal-bg" style="display:none" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+  <div class="modal-title" id="modal-title">MODAL</div>
+  <div id="modal-body"></div>
+  <div class="mrow">
+    <button class="btn green" onclick="modalOK()">✓ CONFIRM</button>
+    <button class="btn red" onclick="closeModal()">✕ CANCEL</button>
+  </div>
+</div>
+</div>
+
+<!-- STAT POPUP -->
+<div id="stat-modal" class="modal-bg" style="display:none" onclick="if(event.target===this)document.getElementById('stat-modal').style.display='none'">
+<div class="modal">
+  <div class="modal-title" id="sm-title"></div>
+  <div id="sm-body"></div>
+  <div class="mt8"><button class="btn red sm" onclick="document.getElementById('stat-modal').style.display='none'">✕ CLOSE</button></div>
+</div>
+</div>
+
+<!-- ERROR -->
+<div id="errscr" class="errscr">
+  <div class="errtitle">⚠ SYSTEM ERROR ⚠</div>
+  <div style="font-size:10px;color:var(--dim);margin-bottom:6px;letter-spacing:3px;" id="errmsg">PENALTY PHASE</div>
+  <div style="font-size:10px;color:var(--dim);text-align:center;max-width:300px;margin-bottom:18px;" id="errdet"></div>
+  <button class="btn red" onclick="document.getElementById('errscr').style.display='none'">[ ACKNOWLEDGE PENALTY ]</button>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const SK='sl_v5';
+const STAT_META={
+  strength:{label:'STRENGTH',icon:'💪',type:'strength',substats:['Workout Consistency','Nutrition','Sleep & Recovery','Endurance','Mobility']},
+  intelligence:{label:'INTELLIGENCE',icon:'🧠',type:'intelligence',substats:['Continuous Learning','Problem Solving','Application','Deep Work','Review & Retention']},
+  discipline:{label:'DISCIPLINE',icon:'⚡',type:'discipline',substats:['Daily Routine','Action','Focus','Consistency','Integrity']},
+  charisma:{label:'CHARISMA',icon:'💬',type:'charisma',substats:['Active Listening','Clear Speaking','Empathy','Networking','Confidence']},
+  energy:{label:'ENERGY',icon:'🔥',type:'energy',substats:['Momentum','Stress Management','Environment','Recharge Habits','Mindset']},
+  wealth:{label:'WEALTH',icon:'💰',type:'wealth',substats:['Earning','Saving','Budgeting','Investing','Debt Management']}
+};
+const STATS=Object.keys(STAT_META);
+const ICONS=['💪','🧠','⚡','💬','🔥','💰','⚔️','🛡️','👁️','🎯','🏋️','💻','📚','🌍','🎤','🐍','⚙️','💹','📐','🌐','🏦','🎨','📱','🔡','✂️','🌊','📋','🍕','🛌','📜','⚗️','🔮'];
+
+function makeSubstatState(){
+  const o={};
+  STATS.forEach(sk=>{o[sk]={};STAT_META[sk].substats.forEach(sn=>{o[sk][sn]=0;});});
+  return o;
+}
+
+const DEF=()=>({
+  level:1,xp:0,totalXp:0,shopXp:0,netWorth:-15000,userName:'JOHN EARL FREE',
+  statXp:{strength:0,intelligence:0,discipline:0,charisma:0,energy:0,wealth:0},
+  subStats:makeSubstatState(),
+  dailyQuests:[
+    {id:'dq1',name:'Gym Workout',icon:'🏋️',reward:'STR XP',xp:150,stat:'strength',subTargets:[{stat:'strength',sub:'Workout Consistency'},{stat:'strength',sub:'Endurance'}],done:false,critical:false,streak:0},
+    {id:'dq2',name:'3-4 Hours Coding / Study',icon:'💻',reward:'INT XP',xp:200,stat:'intelligence',subTargets:[{stat:'intelligence',sub:'Deep Work'},{stat:'intelligence',sub:'Application'}],done:false,critical:false,streak:0},
+    {id:'dq3',name:'Eat Clean — Hit Protein Goal',icon:'🥩',reward:'STR+ENERGY XP',xp:100,stat:'strength',subTargets:[{stat:'strength',sub:'Nutrition'},{stat:'energy',sub:'Recharge Habits'}],done:false,critical:false,streak:0},
+    {id:'dq4',name:'Track All Spending Today',icon:'📊',reward:'WEALTH XP',xp:80,stat:'wealth',subTargets:[{stat:'wealth',sub:'Budgeting'},{stat:'wealth',sub:'Saving'}],done:false,critical:false,streak:0},
+    {id:'dq5',name:'NO Mindless Scrolling',icon:'🚫',reward:'DISC XP',xp:200,stat:'discipline',subTargets:[{stat:'discipline',sub:'Focus'},{stat:'discipline',sub:'Integrity'},{stat:'discipline',sub:'Consistency'}],done:false,critical:true,streak:0}
+  ],
+  sideQuests:[
+    {id:'sq1',name:'Talk to 3 New People',icon:'🗣️',reward:'CHA XP',xp:80,stat:'charisma',subTargets:[{stat:'charisma',sub:'Networking'},{stat:'charisma',sub:'Confidence'}],done:false},
+    {id:'sq2',name:'Work on Budget App Project',icon:'📱',reward:'WEALTH XP',xp:100,stat:'wealth',subTargets:[{stat:'wealth',sub:'Earning'}],done:false},
+    {id:'sq3',name:'Work on Dictionary API Project',icon:'🔡',reward:'INT XP',xp:120,stat:'intelligence',subTargets:[{stat:'intelligence',sub:'Application'}],done:false},
+    {id:'sq4',name:'Learn 15 Mins About Investing',icon:'📈',reward:'WEALTH XP',xp:60,stat:'wealth',subTargets:[{stat:'wealth',sub:'Investing'}],done:false},
+    {id:'sq5',name:'Style Hair & Groom',icon:'✂️',reward:'ENERGY XP',xp:40,stat:'energy',subTargets:[{stat:'energy',sub:'Momentum'}],done:false},
+    {id:'sq6',name:'Cold Shower',icon:'🌊',reward:'DISC XP',xp:50,stat:'discipline',subTargets:[{stat:'discipline',sub:'Action'}],done:false},
+    {id:'sq7',name:'Plan Tomorrow Schedule',icon:'📋',reward:'DISC XP',xp:60,stat:'discipline',subTargets:[{stat:'discipline',sub:'Daily Routine'}],done:false},
+    {id:'sq8',name:'Read 20+ Minutes',icon:'📚',reward:'INT XP',xp:70,stat:'intelligence',subTargets:[{stat:'intelligence',sub:'Continuous Learning'}],done:false}
+  ],
+  dungeons:[
+    {id:'d1',name:'MATH MASTERY DUNGEON',rank:'A',icon:'📐',desc:'Pass a math exam or complete a full course module',reward:'Title: Student of Calculus + 500 XP',xp:500,stat:'intelligence',cleared:false},
+    {id:'d2',name:'$1,000 SAVED — VAULT GATE',rank:'A',icon:'🏦',desc:'Save $1,000 from income outside loans',reward:'Title: Vault Keeper + 500 XP',xp:500,stat:'wealth',cleared:false},
+    {id:'d3',name:'30-DAY DISCIPLINE STREAK',rank:'S',icon:'⚡',desc:'Complete ALL daily quests for 30 days straight',reward:'Title: Iron Will Sovereign + 1500 XP',xp:1500,stat:'discipline',cleared:false},
+    {id:'d4',name:'7-DAY CLEAN DIET RAID',rank:'B',icon:'🥦',desc:'Hit protein goal and eat clean 7 days straight',reward:'Title: Body Optimizer + 300 XP',xp:300,stat:'strength',cleared:false},
+    {id:'d5',name:'LAUNCH WEBSITE FOR CLIENT',rank:'A',icon:'🌐',desc:'Complete and deliver a client website project',reward:'Title: Digital Architect + 600 XP',xp:600,stat:'wealth',cleared:false},
+    {id:'d6',name:'DEBT REDUCTION — LOAN GATE',rank:'S',icon:'⛓️',desc:'Pay off $5,000 of school debt',reward:'Title: Chain Breaker + 1000 XP',xp:1000,stat:'wealth',cleared:false}
+  ],
+  skills:[
+    {id:'sk1',name:'Python Proficiency',icon:'🐍',level:0,xp:0,xpNeeded:100,desc:'Python coding and scripting',tasks:[]},
+    {id:'sk2',name:'Web Design Mastery',icon:'🎨',level:0,xp:0,xpNeeded:100,desc:'HTML, CSS, JS frontend skills',tasks:[]},
+    {id:'sk3',name:'Financial Literacy',icon:'💹',level:0,xp:0,xpNeeded:100,desc:'Investing and money management',tasks:[]},
+    {id:'sk4',name:'Public Speaking',icon:'🎤',level:0,xp:0,xpNeeded:100,desc:'Confidence and stage presence',tasks:[]},
+    {id:'sk5',name:'C# Fundamentals',icon:'⚙️',level:0,xp:0,xpNeeded:100,desc:'C# programming basics',tasks:[]}
+  ],
+  shopItems:[
+    {id:'sh1',name:'Cheat Meal Pass',cost:500,icon:'🍕',desc:'Eat one cheat meal without penalties'},
+    {id:'sh2',name:'Rest Day Token',cost:400,icon:'🛌',desc:'Skip gym one day — no penalty'},
+    {id:'sh3',name:'Double XP Scroll',cost:800,icon:'📜',desc:'All quests give 2x XP tomorrow'},
+    {id:'sh4',name:'Discipline Boost Potion',cost:600,icon:'⚗️',desc:'DISCIPLINE gains +50% for 3 days'},
+    {id:'sh5',name:'Insight Crystal',cost:1000,icon:'🔮',desc:'Instantly unlock next skill level'}
+  ],
+  inventory:[]
+});
+
+let S=load(),_modal=null,_editId=null;
+
+function load(){
+  try{
+    const d=localStorage.getItem(SK);
+    if(d){
+      const p=JSON.parse(d);
+      if(!p.subStats)p.subStats=makeSubstatState();
+      STATS.forEach(sk=>{
+        if(!p.subStats[sk])p.subStats[sk]={};
+        STAT_META[sk].substats.forEach(sn=>{if(p.subStats[sk][sn]===undefined)p.subStats[sk][sn]=0;});
+      });
+      if(p.netWorth===undefined)p.netWorth=-15000;
+      if(!p.userName)p.userName='JOHN EARL FREE';
+      if(p.dailyQuests)p.dailyQuests.forEach(q=>{if(!q.subTargets)q.subTargets=[];});
+      if(p.sideQuests)p.sideQuests.forEach(q=>{if(!q.subTargets)q.subTargets=[];});
+      return p;
+    }
+  }catch(e){}
+  return DEF();
+}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+
+function lvlXp(l){return Math.floor(1000*Math.pow(1.15,l-1));}
+function rankInfo(l){
+  if(l<5)return{rank:'E-RANK',title:'MONARCH\'S VESSEL | AWAKENED HUNTER'};
+  if(l<10)return{rank:'D-RANK',title:'IRON HUNTER | SHADOW DISCIPLE'};
+  if(l<20)return{rank:'C-RANK',title:'KNIGHT CLASS | RISING SHADOW'};
+  if(l<35)return{rank:'B-RANK',title:'ELITE HUNTER | SHADOW SOVEREIGN'};
+  if(l<50)return{rank:'A-RANK',title:'NATIONAL LEVEL | SHADOW MONARCH\'S GENERAL'};
+  return{rank:'S-RANK',title:'SHADOW MONARCH | ARISE'};
+}
+function uid(){return 'id'+Date.now()+Math.random().toString(36).substr(2,5);}
+function g(id){return document.getElementById(id);}
+function gv(id){const el=g(id);return el?el.value:'';}
+
+function notify(msg,bad){
+  const el=g('notif');el.textContent=msg;el.className='notif'+(bad?' bad':'');el.style.display='block';
+  clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);
+}
+function errScreen(msg,det){
+  g('errmsg').textContent=msg;g('errdet').textContent=det;g('errscr').style.display='flex';
+}
+
+function awardXP(amt,mainStat,subTargets){
+  if(mainStat&&S.statXp[mainStat]!==undefined)S.statXp[mainStat]=(S.statXp[mainStat]||0)+amt;
+  if(subTargets&&subTargets.length){
+    subTargets.forEach(t=>{
+      if(S.subStats[t.stat]&&S.subStats[t.stat][t.sub]!==undefined)S.subStats[t.stat][t.sub]++;
+    });
+  }
+  S.xp+=amt;S.totalXp+=amt;S.shopXp+=amt;
+  const need=lvlXp(S.level);
+  while(S.xp>=need){S.xp-=need;S.level++;notify('⬆ LEVEL UP! Now Level '+S.level);}
+  save();renderAll();
+}
+function removeXP(amt,mainStat){
+  if(mainStat&&S.statXp[mainStat]!==undefined)S.statXp[mainStat]=Math.max(0,S.statXp[mainStat]-amt);
+  S.xp=Math.max(0,S.xp-amt);S.totalXp=Math.max(0,S.totalXp-amt);S.shopXp=Math.max(0,S.shopXp-amt);
+  save();renderAll();
+}
+
+function toggleDQ(id){
+  const q=S.dailyQuests.find(x=>x.id===id);if(!q)return;
+  if(!q.done){q.done=true;q.streak=(q.streak||0)+1;awardXP(q.xp,q.stat,q.subTargets);notify('✓ DAILY: +'+q.xp+' XP');}
+  else{q.done=false;removeXP(q.xp,q.stat);}
+}
+function toggleSQ(id){
+  const q=S.sideQuests.find(x=>x.id===id);if(!q)return;
+  if(!q.done){q.done=true;awardXP(q.xp,q.stat,q.subTargets);notify('⬥ SIDE: +'+q.xp+' XP');}
+  else{q.done=false;removeXP(q.xp,q.stat);}
+}
+function clearDung(id){
+  const d=S.dungeons.find(x=>x.id===id);if(!d||d.cleared)return;
+  d.cleared=true;awardXP(d.xp,d.stat,[]);notify('⬡ DUNGEON CLEARED: +'+d.xp+' XP!');
+}
+function delDung(id){if(!confirm('Delete dungeon?'))return;S.dungeons=S.dungeons.filter(x=>x.id!==id);save();renderDungeons();}
+function delDQ(id){if(!confirm('Delete quest?'))return;S.dailyQuests=S.dailyQuests.filter(x=>x.id!==id);save();renderQuests();}
+function delSQ(id){if(!confirm('Delete quest?'))return;S.sideQuests=S.sideQuests.filter(x=>x.id!==id);save();renderQuests();}
+function delSkill(id){if(!confirm('Delete skill?'))return;S.skills=S.skills.filter(x=>x.id!==id);save();renderSkills();}
+function delShopItem(id){if(!confirm('Delete?'))return;S.shopItems=S.shopItems.filter(x=>x.id!==id);save();renderShop();}
+
+function toggleSkillTask(skId,tkId){
+  const sk=S.skills.find(x=>x.id===skId);if(!sk)return;
+  const tk=sk.tasks.find(x=>x.id===tkId);if(!tk)return;
+  if(!tk.done){
+    tk.done=true;sk.xp+=tk.xp;
+    while(sk.xp>=sk.xpNeeded){sk.xp-=sk.xpNeeded;sk.level++;notify('◇ SKILL UP: '+sk.name+' Lv.'+sk.level);}
+    awardXP(tk.xp,tk.stat||'intelligence',[]);
+  } else {
+    tk.done=false;sk.xp=Math.max(0,sk.xp-tk.xp);removeXP(tk.xp,tk.stat||'intelligence');
+  }
+  save();renderSkills();
+}
+function toggleSkillPanel(id){const el=g('skt-'+id);if(el)el.classList.toggle('open');}
+function delSkillTask(skId,tkId){
+  const sk=S.skills.find(x=>x.id===skId);if(!sk)return;
+  sk.tasks=sk.tasks.filter(x=>x.id!==tkId);save();renderSkills();
+}
+function buyShop(id){
+  const it=S.shopItems.find(x=>x.id===id);if(!it)return;
+  if(S.shopXp<it.cost){notify('✕ INSUFFICIENT XP',true);return;}
+  S.shopXp-=it.cost;
+  S.inventory.push({id:uid(),name:it.name,icon:it.icon,desc:it.desc,used:false});
+  notify('✦ PURCHASED: '+it.name);save();renderShop();renderInventory();
+}
+function useInvItem(id){const it=S.inventory.find(x=>x.id===id);if(!it)return;it.used=true;notify('✓ USED: '+it.name);save();renderInventory();}
+function delInvItem(id){S.inventory=S.inventory.filter(x=>x.id!==id);save();renderInventory();}
+
+function resetDaily(){
+  const failed=S.dailyQuests.filter(q=>q.critical&&!q.done);
+  if(failed.length){
+    failed.forEach(q=>{q.streak=0;});
+    errScreen('⚠ PENALTY PHASE ACTIVATED','Failed: '+failed.map(q=>q.name).join(', ')+'\nPenalty: 100 Push-Ups + 5km Run');
+  }
+  S.dailyQuests.forEach(q=>{q.done=false;});
+  S.sideQuests.forEach(q=>{q.done=false;});
+  save();renderAll();notify('⟳ DAILY RESET COMPLETE');
+}
+function confirmReset(){
+  if(!confirm('HARD RESET ALL STATS AND PROGRESS? Cannot be undone.'))return;
+  Object.assign(S,{level:1,xp:0,totalXp:0,shopXp:0,statXp:{strength:0,intelligence:0,discipline:0,charisma:0,energy:0,wealth:0},subStats:makeSubstatState(),inventory:[]});
+  S.dailyQuests.forEach(q=>{q.done=false;q.streak=0;});
+  S.sideQuests.forEach(q=>{q.done=false;});
+  S.dungeons.forEach(d=>{d.cleared=false;});
+  S.skills.forEach(sk=>{sk.level=0;sk.xp=0;sk.tasks.forEach(t=>{t.done=false;});});
+  save();renderAll();notify('⚠ SYSTEM RESET COMPLETE');
+}
+
+function showStatPopup(key){
+  const m=STAT_META[key];if(!m)return;
+  g('sm-title').textContent=m.icon+' '+m.label+' — BREAKDOWN';
+  const subs=S.subStats[key]||{};
+  const rows=m.substats.map(sn=>{
+    const v=subs[sn]||0;
+    const pct=Math.min(100,v%100);
+    return `<div class="ssrow">
+      <div class="ssname">${sn}</div>
+      <div class="ssbar-wrap"><div class="ssbar-fill" style="width:${pct}%"></div></div>
+      <div class="ssval">${v}</div>
+    </div>`;
+  }).join('');
+  g('sm-body').innerHTML=`<div style="font-size:9px;color:var(--dim);margin-bottom:8px;letter-spacing:1px;">INCREASES WHEN LINKED QUESTS ARE COMPLETED. NO UPPER LIMIT.</div>${rows}`;
+  g('stat-modal').style.display='flex';
+}
+
+/* ===== SUBSTAT PICKER ===== */
+function buildSubstatPicker(selectedTargets){
+  let html=`<div class="substat-grid" id="ss-picker">`;
+  STATS.forEach(sk=>{
+    STAT_META[sk].substats.forEach(sn=>{
+      const key=sk+'||'+sn;
+      const isSel=selectedTargets&&selectedTargets.some(t=>t.stat===sk&&t.sub===sn);
+      html+=`<label class="substat-opt${isSel?' sel':''}">
+        <input type="checkbox" value="${key}" ${isSel?'checked':''} onchange="this.closest('.substat-opt').classList.toggle('sel',this.checked)">
+        <span class="substat-opt-label">${sn}</span>
+        <span class="substat-opt-group">${STAT_META[sk].icon} ${STAT_META[sk].label.substring(0,4)}</span>
+      </label>`;
+    });
+  });
+  html+='</div>';
+  return html;
+}
+function getSelectedSubTargets(){
+  const checks=document.querySelectorAll('#ss-picker input[type=checkbox]:checked');
+  return Array.from(checks).map(c=>{const[stat,sub]=c.value.split('||');return{stat,sub};});
+}
+
+/* ===== MODAL ===== */
+function iconPicker(sel){
+  return `<div class="field"><label>ICON</label>
+    <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px;">${ICONS.map(ic=>`<span onclick="g('ico-inp').value='${ic}';document.querySelectorAll('.ip').forEach(x=>x.style.background='');this.style.background='rgba(0,170,255,0.25)';" class="ip" style="cursor:pointer;font-size:17px;padding:2px 4px;border:1px solid var(--border);">${ic}</span>`).join('')}</div>
+    <input id="ico-inp" type="text" value="${sel||'⚔️'}" style="width:60px;"></div>`;
+}
+function statSel(sel,elId){
+  return `<select id="${elId||'stat-sel'}">${STATS.map(s=>`<option value="${s}" ${sel===s?'selected':''}>${s.toUpperCase()}</option>`).join('')}</select>`;
+}
+function rankSel(sel){
+  return `<select id="rank-sel">${['S','A','B','C'].map(r=>`<option value="${r}" ${sel===r?'selected':''}>${r}-RANK</option>`).join('')}</select>`;
+}
+
+// Single quest form used for BOTH daily and side quests — includeCrit flag controls critical checkbox
+function questForm(q, includeCrit){
+  return `${iconPicker(q?.icon)}
+    <div class="field"><label>QUEST NAME</label><input id="qn" type="text" value="${q?.name||''}"></div>
+    <div class="field"><label>REWARD LABEL</label><input id="qr" type="text" value="${q?.reward||''}"></div>
+    <div class="field"><label>XP REWARD</label><input id="qx" type="number" value="${q?.xp||100}"></div>
+    <div class="field"><label>PRIMARY STAT</label>${statSel(q?.stat)}</div>
+    ${includeCrit?`<div class="field"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="qcrit" ${q?.critical?'checked':''}> CRITICAL (PENALTY ON FAIL)</label></div>`:''}
+    <div class="field"><label>STAT BREAKDOWNS TO LEVEL UP (pick any)</label>${buildSubstatPicker(q?.subTargets||[])}</div>`;
+}
+
+function openModal(type,id){
+  _modal=type;_editId=id||null;
+  g('modal-bg').style.display='flex';
+  const title=g('modal-title'),body=g('modal-body');
+
+  if(type==='edit-name'){
+    title.textContent='CHANGE HUNTER NAME';
+    body.innerHTML=`<div class="field"><label>NAME</label><input id="nm-inp" type="text" value="${S.userName||''}"></div>`;
+  } else if(type==='edit-networth'){
+    title.textContent='EDIT NET WORTH';
+    body.innerHTML=`<div class="field"><label>NET WORTH (negative = debt, e.g. -15000)</label><input id="nw-inp" type="number" value="${S.netWorth||0}"></div>`;
+  } else if(type==='add-dq'){
+    const q=id?S.dailyQuests.find(x=>x.id===id):null;
+    title.textContent=q?'EDIT DAILY QUEST':'ADD DAILY QUEST';
+    body.innerHTML=questForm(q, true);
+  } else if(type==='add-sq'){
+    const q=id?S.sideQuests.find(x=>x.id===id):null;
+    title.textContent=q?'EDIT SIDE QUEST':'ADD SIDE QUEST';
+    body.innerHTML=questForm(q, false);
+  } else if(type==='add-dung'){
+    const d=id?S.dungeons.find(x=>x.id===id):null;
+    title.textContent=d?'EDIT DUNGEON':'ADD DUNGEON';
+    body.innerHTML=`${iconPicker(d?.icon)}
+      <div class="field"><label>NAME</label><input id="dn" type="text" value="${d?.name||''}"></div>
+      <div class="field"><label>RANK</label>${rankSel(d?.rank||'B')}</div>
+      <div class="field"><label>DESCRIPTION</label><textarea id="dd">${d?.desc||''}</textarea></div>
+      <div class="field"><label>REWARD TEXT</label><input id="dr" type="text" value="${d?.reward||''}"></div>
+      <div class="field"><label>XP REWARD</label><input id="dx" type="number" value="${d?.xp||300}"></div>
+      <div class="field"><label>STAT</label>${statSel(d?.stat)}</div>`;
+  } else if(type==='add-skill'){
+    const sk=id?S.skills.find(x=>x.id===id):null;
+    title.textContent=sk?'EDIT SKILL':'CREATE SKILL';
+    body.innerHTML=`${iconPicker(sk?.icon)}
+      <div class="field"><label>SKILL NAME</label><input id="skn" type="text" value="${sk?.name||''}"></div>
+      <div class="field"><label>DESCRIPTION</label><input id="skd" type="text" value="${sk?.desc||''}"></div>
+      <div class="field"><label>XP PER LEVEL</label><input id="skx" type="number" value="${sk?.xpNeeded||100}"></div>`;
+  } else if(type==='add-skill-task'){
+    _editId=id;
+    title.textContent='ADD TASK TO SKILL';
+    body.innerHTML=`
+      <div class="field"><label>TASK NAME</label><input id="tkn" type="text" placeholder="e.g. Complete Python tutorial"></div>
+      <div class="field"><label>XP REWARD</label><input id="tkx" type="number" value="30"></div>
+      <div class="field"><label>STAT</label>${statSel('intelligence','tk-stat')}</div>`;
+  } else if(type==='add-shop'){
+    const it=id?S.shopItems.find(x=>x.id===id):null;
+    title.textContent=it?'EDIT SHOP ITEM':'ADD SHOP ITEM';
+    body.innerHTML=`${iconPicker(it?.icon)}
+      <div class="field"><label>ITEM NAME</label><input id="shn" type="text" value="${it?.name||''}"></div>
+      <div class="field"><label>DESCRIPTION</label><input id="shd" type="text" value="${it?.desc||''}"></div>
+      <div class="field"><label>XP COST</label><input id="shc" type="number" value="${it?.cost||200}"></div>`;
+  }
+}
+function closeModal(){g('modal-bg').style.display='none';_modal=null;_editId=null;}
+
+function modalOK(){
+  if(_modal==='edit-name'){
+    const nm=gv('nm-inp').trim();if(!nm)return;
+    S.userName=nm.toUpperCase();save();renderStatus();closeModal();notify('✓ NAME UPDATED');
+  } else if(_modal==='edit-networth'){
+    const nw=parseFloat(gv('nw-inp'));if(isNaN(nw))return;
+    S.netWorth=nw;save();renderStatus();closeModal();notify('✓ NET WORTH UPDATED');
+  } else if(_modal==='add-dq'){
+    const ico=gv('ico-inp'),name=gv('qn'),rew=gv('qr'),xp=parseInt(gv('qx'))||100,stat=gv('stat-sel'),crit=g('qcrit')?.checked||false;
+    const subs=getSelectedSubTargets();
+    if(!name){notify('Name required',true);return;}
+    if(_editId){const q=S.dailyQuests.find(x=>x.id===_editId);if(q){q.icon=ico;q.name=name;q.reward=rew;q.xp=xp;q.stat=stat;q.critical=crit;q.subTargets=subs;}}
+    else S.dailyQuests.push({id:uid(),name,icon:ico,reward:rew,xp,stat,subTargets:subs,done:false,critical:crit,streak:0});
+    save();renderQuests();closeModal();notify('✓ DAILY QUEST SAVED');
+  } else if(_modal==='add-sq'){
+    const ico=gv('ico-inp'),name=gv('qn'),rew=gv('qr'),xp=parseInt(gv('qx'))||100,stat=gv('stat-sel');
+    const subs=getSelectedSubTargets();
+    if(!name){notify('Name required',true);return;}
+    if(_editId){const q=S.sideQuests.find(x=>x.id===_editId);if(q){q.icon=ico;q.name=name;q.reward=rew;q.xp=xp;q.stat=stat;q.subTargets=subs;}}
+    else S.sideQuests.push({id:uid(),name,icon:ico,reward:rew,xp,stat,subTargets:subs,done:false});
+    save();renderQuests();closeModal();notify('✓ SIDE QUEST SAVED');
+  } else if(_modal==='add-dung'){
+    const ico=gv('ico-inp'),name=gv('dn'),rank=gv('rank-sel'),desc=gv('dd'),reward=gv('dr'),xp=parseInt(gv('dx'))||300,stat=gv('stat-sel');
+    if(!name){notify('Name required',true);return;}
+    if(_editId){const d=S.dungeons.find(x=>x.id===_editId);if(d){d.icon=ico;d.name=name;d.rank=rank;d.desc=desc;d.reward=reward;d.xp=xp;d.stat=stat;}}
+    else S.dungeons.push({id:uid(),name,rank,icon:ico,desc,reward,xp,stat,cleared:false});
+    save();renderDungeons();closeModal();notify('✓ DUNGEON SAVED');
+  } else if(_modal==='add-skill'){
+    const ico=gv('ico-inp'),name=gv('skn'),desc=gv('skd'),xpNeeded=parseInt(gv('skx'))||100;
+    if(!name){notify('Name required',true);return;}
+    if(_editId){const sk=S.skills.find(x=>x.id===_editId);if(sk){sk.icon=ico;sk.name=name;sk.desc=desc;sk.xpNeeded=xpNeeded;}}
+    else S.skills.push({id:uid(),name,icon:ico,desc,level:0,xp:0,xpNeeded,tasks:[]});
+    save();renderSkills();closeModal();notify('✓ SKILL CREATED');
+  } else if(_modal==='add-skill-task'){
+    const name=gv('tkn'),xp=parseInt(gv('tkx'))||30,stat=gv('tk-stat');
+    if(!name){notify('Name required',true);return;}
+    const sk=S.skills.find(x=>x.id===_editId);if(!sk)return;
+    sk.tasks.push({id:uid(),name,xp,stat,done:false});
+    save();renderSkills();closeModal();notify('✓ TASK ADDED');
+  } else if(_modal==='add-shop'){
+    const ico=gv('ico-inp'),name=gv('shn'),desc=gv('shd'),cost=parseInt(gv('shc'))||200;
+    if(!name){notify('Name required',true);return;}
+    if(_editId){const it=S.shopItems.find(x=>x.id===_editId);if(it){it.icon=ico;it.name=name;it.desc=desc;it.cost=cost;}}
+    else S.shopItems.push({id:uid(),name,icon:ico,desc,cost});
+    save();renderShop();closeModal();notify('✓ SHOP ITEM SAVED');
+  }
+}
+
+/* ===== RENDER ===== */
+function renderStatus(){
+  const ri=rankInfo(S.level);
+  g('rbadge').textContent=ri.rank;
+  g('ctitle').textContent='[ '+ri.title+' ]';
+  g('lvnum').textContent=S.level;
+  g('cname-disp').textContent=S.userName||'JOHN EARL FREE';
+  const need=lvlXp(S.level);
+  g('xpf').style.width=Math.min(100,(S.xp/need*100)).toFixed(1)+'%';
+  g('xplbl').textContent=S.xp+' / '+need+' XP';
+  const done=S.dailyQuests.filter(q=>q.done).length;
+  g('dpct').textContent=Math.round((done/Math.max(1,S.dailyQuests.length))*100)+'%';
+  g('txp').textContent=S.totalXp;
+  const grid=g('sgrid');grid.innerHTML='';
+  STATS.forEach(key=>{
+    const m=STAT_META[key];
+    const total=Object.values(S.subStats[key]||{}).reduce((a,b)=>a+b,0);
+    const pct=Math.min(100,total%100);
+    const card=document.createElement('div');
+    card.className='scard '+m.type;
+    card.onclick=()=>showStatPopup(key);
+    card.innerHTML=`<div class="sicon">${m.icon}</div><div class="sname">${m.label}</div><div class="sval">${total}</div><div class="sbar"><div class="sbfill" style="width:${pct}%"></div></div>`;
+    grid.appendChild(card);
+  });
+  const nw=S.netWorth||0;
+  g('nwv').style.color=nw<0?'var(--red)':'var(--green)';
+  g('nwv').textContent=nw<0?'-$'+Math.abs(nw).toLocaleString():'$'+nw.toLocaleString();
+}
+
+function questHTML(q,type){
+  const isCrit=q.critical&&type==='dq';
+  const subLabel=q.subTargets&&q.subTargets.length
+    ?` <span style="color:var(--purple);font-size:8px;">▸ ${q.subTargets.map(t=>t.sub).join(', ')}</span>`:'';
+  return `<div class="qitem${q.done?' done':''}${isCrit?' crit':''}">
+    <div class="qchk${q.done?' on':''}" onclick="toggle${type==='dq'?'DQ':'SQ'}('${q.id}')">${q.done?'✓':''}</div>
+    <div style="font-size:15px;">${q.icon}</div>
+    <div class="qinfo">
+      <div class="qname">${q.name}${isCrit?' <span style="color:var(--red);font-size:8px;">[CRIT]</span>':''}</div>
+      <div class="qrew">${q.reward}${subLabel}${q.streak>1?' 🔥'+q.streak+'d':''}</div>
+    </div>
+    <div class="qxp">+${q.xp}</div>
+    <div class="qacts">
+      <button class="btn sm" onclick="openModal('${type==='dq'?'add-dq':'add-sq'}','${q.id}')">✎</button>
+      <button class="btn sm red" onclick="del${type==='dq'?'DQ':'SQ'}('${q.id}')">✕</button>
+    </div>
+  </div>`;
+}
+function renderQuests(){
+  const done=S.dailyQuests.filter(q=>q.done).length;
+  g('ddone').textContent=done;g('dtot').textContent=S.dailyQuests.length;
+  g('dqlist').innerHTML=S.dailyQuests.map(q=>questHTML(q,'dq')).join('');
+  g('sqlist').innerHTML=S.sideQuests.map(q=>questHTML(q,'sq')).join('');
+}
+function renderDungeons(){
+  g('dlist').innerHTML=S.dungeons.map(d=>`
+    <div class="ditem${d.cleared?' cleared':''}">
+      <div class="dhdr"><div class="dname">${d.icon} ${d.name}</div><div class="drank r${d.rank.toLowerCase()}">${d.rank}-RANK</div></div>
+      <div class="ddesc">${d.desc}</div>
+      <div class="drew">REWARD: ${d.reward} | +${d.xp} XP</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        ${d.cleared?'<span style="color:var(--green);font-size:9px;letter-spacing:2px;">✓ CLEARED</span>'
+          :`<button class="btn gold sm" onclick="clearDung('${d.id}')">⚔ MARK CLEARED</button>`}
+        <button class="btn sm" onclick="openModal('add-dung','${d.id}')">✎ EDIT</button>
+        <button class="btn sm red" onclick="delDung('${d.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+function renderSkills(){
+  g('sklist').innerHTML=S.skills.map(sk=>{
+    const pct=Math.round((sk.xp/sk.xpNeeded)*100);
+    const tasks=sk.tasks.map(tk=>`
+      <div class="sktask">
+        <div class="tkchk${tk.done?' on':''}" onclick="toggleSkillTask('${sk.id}','${tk.id}')">${tk.done?'✓':''}</div>
+        <div class="tkname">${tk.name}</div>
+        <div class="tkxp">+${tk.xp} XP</div>
+        <button class="btn sm red" onclick="delSkillTask('${sk.id}','${tk.id}')">✕</button>
+      </div>`).join('');
+    return `<div class="skitem">
+      <div class="skhdr" onclick="toggleSkillPanel('${sk.id}')">
+        <div class="skname">${sk.icon} ${sk.name}</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="sklvl">LV.${sk.level}</div>
+          <button class="btn sm" onclick="event.stopPropagation();openModal('add-skill','${sk.id}')">✎</button>
+          <button class="btn sm red" onclick="event.stopPropagation();delSkill('${sk.id}')">✕</button>
+        </div>
+      </div>
+      <div style="font-size:9px;color:var(--dim);margin-bottom:5px;">${sk.desc}</div>
+      <div class="skbar"><div class="skbf" style="width:${pct}%"></div></div>
+      <div style="font-size:8px;color:var(--dim);margin-top:3px;">${sk.xp}/${sk.xpNeeded} XP TO NEXT LEVEL</div>
+      <div class="sktasks" id="skt-${sk.id}">
+        ${tasks||'<div style="font-size:9px;color:var(--dim);padding:6px 0;">No tasks yet.</div>'}
+        <div class="mt8"><button class="btn sm purple" onclick="openModal('add-skill-task','${sk.id}')">+ ADD TASK</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderShop(){
+  g('xpbal').textContent=S.shopXp+' XP';
+  g('shoplist').innerHTML=S.shopItems.map(it=>`
+    <div class="shopitem">
+      <div style="font-size:20px;">${it.icon}</div>
+      <div style="flex:1;"><div class="iname">${it.name}</div><div class="idesc">${it.desc}</div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div class="qxp">${it.cost} XP</div>
+        <div style="display:flex;gap:4px;">
+          <button class="btn sm gold" onclick="buyShop('${it.id}')">BUY</button>
+          <button class="btn sm" onclick="openModal('add-shop','${it.id}')">✎</button>
+          <button class="btn sm red" onclick="delShopItem('${it.id}')">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function renderInventory(){
+  if(!S.inventory.length){g('invlist').innerHTML='<div style="font-size:10px;color:var(--dim);padding:10px 0;text-align:center;">INVENTORY EMPTY — PURCHASE FROM SHOP</div>';return;}
+  g('invlist').innerHTML=S.inventory.map(it=>`
+    <div class="invitem${it.used?' used':''}">
+      <div style="font-size:20px;">${it.icon}</div>
+      <div style="flex:1;"><div class="iname">${it.name}${it.used?' <span style="color:var(--dim);font-size:8px;">[USED]</span>':''}</div><div class="idesc">${it.desc}</div></div>
+      <div style="display:flex;gap:4px;">
+        ${!it.used?`<button class="btn sm green" onclick="useInvItem('${it.id}')">USE</button>`:''}
+        <button class="btn sm red" onclick="delInvItem('${it.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+function renderAll(){renderStatus();renderQuests();renderDungeons();renderSkills();renderShop();renderInventory();}
+
+function showTab(name,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  g('tab-'+name).classList.add('on');el.classList.add('on');
+}
+function updateClock(){
+  const n=new Date(),p=v=>v.toString().padStart(2,'0');
+  g('clk').textContent=p(n.getHours())+':'+p(n.getMinutes())+':'+p(n.getSeconds());
+  const D=['SUN','MON','TUE','WED','THU','FRI','SAT'],M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  g('ddt').textContent=D[n.getDay()]+' '+n.getDate()+' '+M[n.getMonth()]+' '+n.getFullYear();
+  const mid=new Date(n);mid.setHours(24,0,0,0);
+  const diff=mid-n;
+  const rt=g('rtimer');if(rt)rt.textContent=p(Math.floor(diff/3600000))+':'+p(Math.floor((diff%3600000)/60000))+':'+p(Math.floor((diff%60000)/1000));
+}
+function makeParts(){
+  const c=g('parts');
+  for(let i=0;i<25;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDuration=(8+Math.random()*12)+'s';
+    p.style.animationDelay=(Math.random()*15)+'s';
+    p.style.opacity=(0.1+Math.random()*0.2).toFixed(2);
+    if(Math.random()>0.7){p.style.background='#a060ff';p.style.width='1px';p.style.height='1px';}
+    c.appendChild(p);
+  }
+}
+function animTick(){
+  const el=g('tick');let pos=0;
+  const txt=el.textContent;el.textContent=txt+'     '+txt;
+  (function fr(){pos-=0.4;if(Math.abs(pos)>el.scrollWidth/2)pos=0;el.style.transform='translateX('+pos+'px)';requestAnimationFrame(fr);})();
+}
+
+makeParts();renderAll();setInterval(updateClock,1000);updateClock();
+setTimeout(animTick,600);
+</script>
+</body>
+</html>
